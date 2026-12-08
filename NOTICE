@@ -3,6 +3,13 @@ DukeyOS includes code forked from the CasaOS project family by IceWhale Technolo
 CasaOS-MessageBus, CasaOS-Common), licensed under the Apache License 2.0 (see core/LICENSE).
 Files were modified and rebranded. Original copyright headers are retained in source files.
 
-The dashboard globe uses encom-globe.js and grid.json from eDEX-UI (GPL-3.0, GNU General
-Public License v3) and encom-globe by Rob Scanlon. Keep this in mind if DukeyOS is ever
-distributed: the combined work would then need to be GPL-3.0 compatible.
+DukeyOS's own original code - the dashboard (backend and frontend), and the install/
+uninstall/build scripts - is licensed under the Apache License 2.0 as well (see LICENSE
+at the repo root).
+
+The dashboard globe visualization uses encom-globe.js and grid.json from eDEX-UI
+(GPL-3.0, GNU General Public License v3) and encom-globe by Rob Scanlon. It ships as a
+separate, unmodified client-side script served as a static asset, not statically linked
+into the code above. This repo is already public, so if you fork DukeyOS and build a
+combined/linked work that includes it, check GPL-3.0 compatibility yourself rather than
+assuming the separation above is enough for your use.

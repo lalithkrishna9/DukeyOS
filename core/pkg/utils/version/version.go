@@ -3,7 +3,6 @@
  * @Date: 2022-05-13 18:15:46
  * @LastEditors: LinkLeong
  * @LastEditTime: 2022-07-21 15:27:53
- * @FilePath: /DukeyOS/pkg/utils/version/version.go
  * @Description:
  * @Website: https://www.casaos.io
  * Copyright (c) 2022 by icewhale, All Rights Reserved.

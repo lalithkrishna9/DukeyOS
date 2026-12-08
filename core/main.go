@@ -91,9 +91,8 @@ func init() {
 
 // @title dukeyos API
 // @version 1.0.0
-// @contact.name lauren.pan
-// @contact.url https://www.zimaboard.com
-// @contact.email lauren.pan@icewhale.org
+// @contact.name DukeyOS
+// @contact.url https://github.com/lalithkrishna9/DukeyOS
 // @description dukeyos v1版本api
 // @host 192.168.2.217:8089
 // @securityDefinitions.apikey ApiKeyAuth

@@ -22,6 +22,7 @@ func (p *PortMap) ServicePortConfig() (types.ServicePortConfig, error) {
 		Target:    uint32(target),
 		Published: p.CommendPort,
 		Protocol:  p.Protocol,
+		HostIP:    common.HostBindIP(),
 	}, nil
 }
 

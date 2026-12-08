@@ -401,7 +401,7 @@ func (ds *dockerService) CreateContainer(m model.CustomizationPostData, id strin
 			if tContainer > 0 {
 				ports[nat.Port(portMap.ContainerPort+"/"+p)] = struct{}{}
 				if m.NetworkModel != "host" {
-					portMaps[nat.Port(portMap.ContainerPort+"/"+p)] = []nat.PortBinding{{HostPort: portMap.CommendPort}}
+					portMaps[nat.Port(portMap.ContainerPort+"/"+p)] = []nat.PortBinding{{HostIP: common.HostBindIP(), HostPort: portMap.CommendPort}}
 				}
 			}
 		}

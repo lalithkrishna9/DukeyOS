@@ -4,13 +4,13 @@ import (
 	"context"
 	"net/http"
 
+	"dukeyos.local/common/utils/logger"
+	"dukeyos.local/messagebus/model"
 	socketio "github.com/CorrectRoadH/go-socket.io"
 	"github.com/CorrectRoadH/go-socket.io/engineio"
 	"github.com/CorrectRoadH/go-socket.io/engineio/transport"
 	"github.com/CorrectRoadH/go-socket.io/engineio/transport/polling"
 	"github.com/CorrectRoadH/go-socket.io/engineio/transport/websocket"
-	"dukeyos.local/common/utils/logger"
-	"dukeyos.local/messagebus/model"
 	"go.uber.org/zap"
 )
 
@@ -48,16 +48,24 @@ func NewSocketIOService() *SocketIOService {
 	}
 }
 
+// rejectCrossOrigin lets the upgrade through only when the request carries no
+// browser-style Origin header. messagebus binds loopback only, but loopback
+// doesn't stop a browser: any website visited on this machine could
+// otherwise open a cross-origin WebSocket straight to this port and
+// eavesdrop on the internal event/action bus (this used to be a hardcoded
+// "return true" debug leftover that never checked Origin at all). Nothing
+// legitimate sends a browser Origin header to this internal service, so this
+// never needs to allow one through.
+func rejectCrossOrigin(r *http.Request) bool {
+	return r.Header.Get("Origin") == ""
+}
+
 func buildServer() *socketio.Server {
 	websocketTransport := websocket.Default
-	websocketTransport.CheckOrigin = func(r *http.Request) bool {
-		return true // TODO remove this debug setting
-	}
+	websocketTransport.CheckOrigin = rejectCrossOrigin
 
 	pollingTransport := polling.Default
-	pollingTransport.CheckOrigin = func(r *http.Request) bool {
-		return true // TODO remove this debug setting
-	}
+	pollingTransport.CheckOrigin = rejectCrossOrigin
 
 	server := socketio.NewServer(&engineio.Options{
 		Transports: []transport.Transport{

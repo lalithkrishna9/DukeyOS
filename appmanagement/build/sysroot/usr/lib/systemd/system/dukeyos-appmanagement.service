@@ -4,6 +4,9 @@ After=docker.service
 Description=DukeyOS App Management Service
 
 [Service]
+# Optional: provides DUKEYOS_BIND (the VPN/Tailscale address install.sh detected) so
+# published container ports default to it instead of Docker's 0.0.0.0. Missing file is fine.
+EnvironmentFile=-/etc/dukeyos/dashboard.env
 ExecStartPre=/usr/bin/dukeyos-appmanagement -v
 ExecStart=/usr/bin/dukeyos-appmanagement -c /etc/dukeyos/app-management.conf
 PIDFile=/var/run/dukeyos/app-management.pid

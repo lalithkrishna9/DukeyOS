@@ -9,20 +9,26 @@ import (
 	"gopkg.in/ini.v1"
 
 	"dukeyos.local/common/utils/file"
-	_ "github.com/mattn/go-sqlite3" // nolint
 )
 
 const (
-	LegacyDukeyOSServiceName = "dukeyos-core.service"
-	configKeyUniqueToZero3x = "USBAutoMount"
-	configKeyDBPath         = "DBPath"
+	// Name of the old pre-split, single-binary service this code is looking for traces of -
+	// upstream CasaOS's own historical unit name, from before it split into the services
+	// DukeyOS forked (core/gateway/usersvc/appmanagement/localstorage/messagebus) and before
+	// the rebrand. A DukeyOS-wide rename once replaced this with the CURRENT core service's
+	// own name, which made every legacy-version check below misidentify today's service as
+	// its own predecessor; this is what the detection is actually supposed to find instead.
+	LegacyDukeyOSServiceName = "casaos.service"
+	configKeyUniqueToZero3x  = "USBAutoMount"
+	configKeyDBPath          = "DBPath"
 )
 
 var (
-	// this value will be updated at init() to actual config file path.
-	LegacyDukeyOSConfigFilePath = "/etc/dukeyos.conf"
+	// Default legacy config path, same rebrand issue as above - overwritten at init() with
+	// whatever path the legacy service's own ExecStart actually points to, when one is found.
+	LegacyDukeyOSConfigFilePath = "/etc/casaos.conf"
 
-	_configFile        *ini.File
+	_configFile         *ini.File
 	_dukeyosBinFilePath string
 )
 

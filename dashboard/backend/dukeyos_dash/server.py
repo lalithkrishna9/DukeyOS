@@ -1,16 +1,15 @@
 """Flask application factory for the DukeyOS dashboard."""
 import gzip
-import hashlib
 import json
 import mimetypes
 import time
 from urllib.parse import urlparse
 
-from flask import Flask, Response, abort, jsonify, make_response, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_from_directory
 from flask_sock import Sock
 
 from . import __version__
-from .auth import COOKIE, MAX_PW, AuthStore
+from .auth import COOKIE, AuthStore
 from .camera import CameraService
 from .gateway import Gateway, GatewayError, PathNotAllowed
 from .packets import PacketService

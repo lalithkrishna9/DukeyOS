@@ -373,6 +373,19 @@ func (a *ComposeApp) injectEnvVariableToComposeApp() {
 func (a *ComposeApp) Up(ctx context.Context, service api.Service) error {
 	a.injectEnvVariableToComposeApp()
 
+	// Never let a published port fall back to Docker's 0.0.0.0 default: that
+	// bypasses ufw (Docker manages its own iptables rules ahead of it) and
+	// exposes the app outside the VPN. This also covers compose apps loaded
+	// straight from an app-store docker-compose.yml that never set a host IP
+	// themselves, not just the ones built in model.PortMap.ServicePortConfig.
+	for i, svc := range a.Services {
+		for j, p := range svc.Ports {
+			if p.HostIP == "" {
+				a.Services[i].Ports[j].HostIP = common.HostBindIP()
+			}
+		}
+	}
+
 	if err := service.Up(ctx, (*codegen.ComposeApp)(a), api.UpOptions{
 		Start: api.StartOptions{
 			CascadeStop: true,

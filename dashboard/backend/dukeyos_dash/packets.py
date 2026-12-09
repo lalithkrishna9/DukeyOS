@@ -174,6 +174,7 @@ class PacketService:
             self._signal(p, signal.SIGTERM)
 
     def _run(self):
+        variant_flips = 0
         while True:
             if not self._wait_subscribers():
                 return
@@ -198,20 +199,29 @@ class PacketService:
                              daemon=True).start()
             threading.Timer(1.5, lambda: self._set("live") if p.poll() is None else None).start()
             threading.Thread(target=self._watchdog, args=(p,), daemon=True).start()
+            produced_output = False
             for line in p.stdout:
                 row = parse_line(line)
                 if row:
+                    produced_output = True
                     self._fan_out(row)
             p.wait()
             self._proc = None
+            if produced_output:
+                variant_flips = 0          # tshark actually ran; any future field-name hiccup is fresh
             with self._cv:
                 if self._stop:
                     return
                 had_subs = bool(self._subs)
             text = " ".join(err).lower()
-            if "not a valid field" in text or "isn't a valid" in text or "some fields aren't valid" in text:
+            bad_field_msgs = ("not a valid field", "isn't a valid", "some fields aren't valid")
+            if variant_flips < 2 and any(m in text for m in bad_field_msgs):
+                # try the other field-name casing, but only a couple of times in a row - if tshark
+                # rejects both variants we'd otherwise spin forever respawning it with zero backoff.
                 self._variant = "lower" if self._variant == "upper" else "upper"
+                variant_flips += 1
                 continue
+            variant_flips = 0
             if had_subs:
                 self._set("offline", self._reason_from(text))
                 self._sleep_retry(10)

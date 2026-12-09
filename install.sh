@@ -116,7 +116,7 @@ fi
 if [ -z "$P" ]; then
   systemctl kill -s HUP systemd-logind 2>/dev/null || true
   systemctl daemon-reload
-  systemctl enable dukeyos-localstorage-first; systemctl enable --now dukeyos-messagebus dukeyos-gateway dukeyos-usersvc dukeyos-localstorage dukeyos-core dukeyos-appmanagement
+  systemctl enable --now dukeyos-localstorage-first dukeyos-messagebus dukeyos-gateway dukeyos-usersvc dukeyos-localstorage dukeyos-core dukeyos-appmanagement
   systemctl enable dukeyos-dashboard dukeyos-cert.timer; systemctl restart dukeyos-dashboard; systemctl start dukeyos-cert.timer
   sleep 2
   systemctl is-active --quiet dukeyos-dashboard || { echo "dashboard did not start:  journalctl -u dukeyos-dashboard -n 50" >&2; exit 1; }
